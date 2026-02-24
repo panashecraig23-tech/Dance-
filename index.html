@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>90s vs 00s | Gaborone</title>
+    <style>
+        :root { --gold: #d4af37; --deep-red: #8b0000; --whatsapp: #25D366; }
+        body { background: #0a0000; color: white; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; justify-content: center; }
+        .app-wrapper { width: 100%; max-width: 450px; background: linear-gradient(180deg, #200000 0%, #000 100%); min-height: 100vh; display: flex; flex-direction: column; border: 1px solid #333; }
+        
+        /* Stats Dashboard (Hidden by default) */
+        #admin-panel { display: none; background: #111; padding: 15px; border-bottom: 2px solid var(--gold); text-align: center; }
+        .stat-box { font-size: 1.5rem; color: var(--gold); font-weight: bold; }
+
+        .timer-header { padding: 30px 20px; text-align: center; background: radial-gradient(circle at top, #800, transparent); }
+        .timer-values { display: flex; justify-content: center; gap: 15px; font-family: 'Courier New', monospace; }
+        .time-num { font-size: 2rem; font-weight: bold; color: var(--gold); }
+        
+        .ticket-area { padding: 0 25px; }
+        .ticket { background: white; color: black; border-radius: 12px; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.6); transition: 0.5s; }
+        .ticket.void { filter: grayscale(1); opacity: 0.5; transform: scale(0.95); }
+        .ticket-banner { background: var(--deep-red); color: white; padding: 10px; text-align: center; font-weight: bold; }
+        .ticket-main { padding: 25px; text-align: center; }
+        .barcode { width: 100%; height: 40px; background: repeating-linear-gradient(90deg, #000, #000 2px, #fff 2px, #fff 5px); margin: 15px 0; }
+
+        .actions { padding: 25px; margin-top: auto; }
+        .checkin-btn { width: 100%; padding: 18px; background: var(--gold); border: none; border-radius: 8px; font-weight: bold; margin-bottom: 15px; cursor: pointer; }
+        .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .wa-btn { background: var(--whatsapp); color: white; text-decoration: none; padding: 12px; border-radius: 8px; text-align: center; font-size: 0.8rem; font-weight: bold; }
+        
+        .void-stamp { display: none; color: red; font-weight: bold; border: 3px solid red; padding: 5px; position: absolute; transform: rotate(-20deg); top: 40%; left: 30%; font-size: 2rem; }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div id="admin-panel">
+        <div style="font-size: 0.7rem;">ORGANIZER DASHBOARD</div>
+        <div class="stat-box">GUESTS SCANNED: <span id="total-count">0</span></div>
+        <button onclick="resetCounter()" style="font-size: 0.5rem; margin-top: 5px;">Reset Data</button>
+    </div>
+
+    <div class="timer-header">
+        <div style="font-size: 0.7rem; letter-spacing: 2px;">COUNTDOWN TO MARCH 27</div>
+        <div class="timer-values">
+            <div id="days">00</div>d : <div id="hours">00</div>h : <div id="mins">00</div>m : <div id="secs">00</div>s
+        </div>
+    </div>
+
+    <div class="ticket-area">
+        <div class="ticket" id="main-ticket">
+            <div class="void-stamp" id="stamp">USED</div>
+            <div class="ticket-banner">ADMIT ONE | GABORONE</div>
+            <div class="ticket-main">
+                <h1 style="margin:0; font-size: 1.2rem;">90s DANCEHALL & 00s RNB</h1>
+                <div class="barcode"></div>
+                <div id="serial" style="font-family: monospace; font-size: 0.8rem;">#GAB-0000</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="validate-btn" class="checkin-btn" onclick="validateTicket()">VALIDATE TICKET</button>
+        
+        <div class="wa-grid">
+            <a href="https://wa.me/26776220303" class="wa-btn">CONTACT 1<br><small>76 220 303</small></a>
+            <a href="https://wa.me/26778710598" class="wa-btn">CONTACT 2<br><small>78 710 598</small></a>
+        </div>
+        <p onclick="showAdmin()" style="text-align: center; font-size: 0.5rem; margin-top: 20px; color: #333;">Organizer Login</p>
+    </div>
+</div>
+
+<script>
+    // 1. DATABASE LOGIC (Local for now)
+    let count = localStorage.getItem('guestCount') || 0;
+    document.getElementById('total-count').innerText = count;
+
+    function validateTicket() {
+        if(confirm("Confirm entry for this guest?")) {
+            // Update Ticket Visuals
+            document.getElementById('main-ticket').classList.add('void');
+            document.getElementById('stamp').style.display = 'block';
+            document.getElementById('validate-btn').disabled = true;
+            document.getElementById('validate-btn').innerText = "ENTRY CONFIRMED";
+
+            // Update Counter
+            count++;
+            localStorage.setItem('guestCount', count);
+            document.getElementById('total-count').innerText = count;
+        }
+    }
+
+    // 2. SECRET ADMIN FEATURE
+    // Tap the tiny "Organizer Login" text at the bottom to see the count
+    function showAdmin() {
+        let pass = prompt("Enter Organizer Password:");
+        if(pass === "Gabs2026") {
+            document.getElementById('admin-panel').style.display = 'block';
+        } else {
+            alert("Access Denied");
+        }
+    }
+
+    function resetCounter() {
+        if(confirm("Clear all data?")) {
+            localStorage.setItem('guestCount', 0);
+            location.reload();
+        }
+    }
+
+    // 3. TIMER LOGIC
+    const target = new Date("March 27, 2026 22:00:00").getTime();
+    setInterval(() => {
+        const now = new Date().getTime();
+        const diff = target - now;
+        document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+        document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        document.getElementById("mins").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        document.getElementById("secs").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+    }, 1000);
+
+    document.getElementById("serial").innerText = "#GAB-" + Math.floor(1000 + Math.random() * 9000);
+</script>
+
+</body>
+</html>
